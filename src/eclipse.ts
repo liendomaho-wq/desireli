@@ -15,6 +15,7 @@ uniform float u_intensity;
 uniform float u_burst;
 uniform vec2 u_center;
 uniform float u_scale;
+uniform float u_alpha;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -85,11 +86,15 @@ void main() {
   float burst = u_burst * exp(-r * 3.2) * 1.4;
   col += hot * burst;
 
-  vec3 bg = vec3(0.023, 0.019, 0.016);
-  float vig = smoothstep(1.15, 0.25, length(uv * vec2(0.85, 1.0)));
-  col = bg * (0.55 + 0.45 * vig) + col * u_intensity;
-
-  gl_FragColor = vec4(col, 1.0);
+  vec3 lit = col * u_intensity;
+  if (u_alpha > 0.5) {
+    float a = clamp(max(lit.r, max(lit.g, lit.b)) * 1.2, 0.0, 1.0);
+    gl_FragColor = vec4(lit, a);
+  } else {
+    vec3 bg = vec3(0.023, 0.019, 0.016);
+    float vig = smoothstep(1.15, 0.25, length(uv * vec2(0.85, 1.0)));
+    gl_FragColor = vec4(bg * (0.55 + 0.45 * vig) + lit, 1.0);
+  }
 }
 `;
 
@@ -111,15 +116,24 @@ export class EclipseScene {
   private running = false;
   private fallback2d = false;
   private ctx2d: CanvasRenderingContext2D | null = null;
+  private readonly emblem: boolean;
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement, mode: "backdrop" | "emblem" = "backdrop") {
     this.canvas = canvas;
+    this.emblem = mode === "emblem";
     this.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (this.emblem) {
+      this.center = { x: 0.5, y: 0.5 };
+      this.pointer = { x: 0.5, y: 0.5 };
+      this.target = { x: 0.5, y: 0.5 };
+      this.intensity = 0;
+    }
   }
 
   mount(): void {
     const gl = this.canvas.getContext("webgl", {
-      alpha: false,
+      alpha: this.emblem,
+      premultipliedAlpha: false,
       antialias: false,
       preserveDrawingBuffer: false,
       powerPreference: "high-performance",
@@ -148,13 +162,17 @@ export class EclipseScene {
       return;
     }
     this.program = program;
+    if (this.emblem) {
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    }
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(program, "a_pos");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    for (const name of ["u_res", "u_time", "u_pointer", "u_scroll", "u_intensity", "u_burst", "u_center", "u_scale"]) {
+    for (const name of ["u_res", "u_time", "u_pointer", "u_scroll", "u_intensity", "u_burst", "u_center", "u_scale", "u_alpha"]) {
       this.uniforms[name] = gl.getUniformLocation(program, name);
     }
     this.resize();
@@ -220,11 +238,27 @@ export class EclipseScene {
     gl.uniform1f(this.uniforms.u_burst, this.burst);
     gl.uniform2f(this.uniforms.u_center, this.center.x, this.center.y);
     gl.uniform1f(this.uniforms.u_scale, this.scale);
+    gl.uniform1f(this.uniforms.u_alpha, this.emblem ? 1 : 0);
+    if (this.emblem) {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+    }
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 
   private resize(): void {
     const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.35 : 1.75);
+    if (this.emblem) {
+      const span = Math.round(Math.min(window.innerWidth, window.innerHeight) * (window.innerWidth >= 900 ? 0.78 : 0.86));
+      this.canvas.style.width = `${span}px`;
+      this.canvas.style.height = `${span}px`;
+      this.canvas.width = Math.floor(span * dpr);
+      this.canvas.height = Math.floor(span * dpr);
+      const viewportScale = window.innerWidth >= 900 ? 0.78 : 1;
+      this.scale = (Math.min(window.innerWidth, window.innerHeight) * viewportScale) / span;
+      this.center = { x: 0.5, y: 0.5 };
+      return;
+    }
     const w = Math.floor(window.innerWidth * dpr);
     const h = Math.floor(window.innerHeight * dpr);
     this.canvas.width = w;
@@ -260,8 +294,11 @@ export class EclipseScene {
     if (!ctx) return;
     const w = this.canvas.width;
     const h = this.canvas.height;
-    ctx.fillStyle = "#060504";
-    ctx.fillRect(0, 0, w, h);
+    ctx.clearRect(0, 0, w, h);
+    if (!this.emblem) {
+      ctx.fillStyle = "#060504";
+      ctx.fillRect(0, 0, w, h);
+    }
     const cx = w * (this.center.x + (this.pointer.x - 0.5) * 0.06);
     const cy = h * (1 - this.center.y + (this.pointer.y - 0.5) * 0.05);
     const rad = Math.min(w, h) * 0.22;
@@ -278,10 +315,12 @@ export class EclipseScene {
     ctx.arc(0, 0, rad * 2.2, 0, Math.PI * 2);
     ctx.fill();
     ctx.restore();
-    ctx.fillStyle = "#050403";
-    ctx.beginPath();
-    ctx.arc(cx, cy, rad * 0.92, 0, Math.PI * 2);
-    ctx.fill();
+    if (!this.emblem) {
+      ctx.fillStyle = "#050403";
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad * 0.92, 0, Math.PI * 2);
+      ctx.fill();
+    }
   }
 }
 

@@ -29,9 +29,11 @@ const topbar = document.getElementById("topbar") as HTMLElement;
 const wipe = document.getElementById("wipe") as HTMLElement;
 const zoomVeil = document.getElementById("zoom-veil") as HTMLElement;
 const eclipseCanvas = document.getElementById("eclipse") as HTMLCanvasElement;
+const heroEclipseCanvas = document.getElementById("hero-eclipse") as HTMLCanvasElement;
 const emberCanvas = document.getElementById("embers") as HTMLCanvasElement;
 
 const eclipse = new EclipseScene(eclipseCanvas);
+const heroEclipse = new EclipseScene(heroEclipseCanvas, "emblem");
 const embers = new EmberField(emberCanvas);
 
 let introDone = false;
@@ -42,17 +44,13 @@ let cueEpoch = 0;
 let lastSectionCue = 0;
 let pendingSection = "";
 let pendingFrame = 0;
-let lastShimmer = 0;
 let scrollTick = 0;
-let lastScrollAt = 0;
-let lastMouseMove = 0;
 
 const INTRO_IGNITE_MS = 180;
 const INTRO_EMBLEM_MS = 780;
 const INTRO_WORD_MS = 1450;
 const INTRO_END_MS = 2500;
 const SECTION_COOLDOWN_MS = 520;
-const SHIMMER_GAP_MS = 160;
 
 function $(id: string): HTMLElement {
   const el = document.getElementById(id);
@@ -203,6 +201,7 @@ function playIntro(): void {
     introBurst.classList.add("is-on");
     eclipse.setIntensity(1);
     eclipse.pulseBurst(1.2);
+    heroEclipse.pulseBurst(1.2);
     haptic(28);
   };
 
@@ -351,7 +350,8 @@ function finishIntro(): void {
   document.body.classList.remove("is-locked");
   document.body.classList.add("is-ready");
   topbar.hidden = false;
-  eclipse.setIntensity(1);
+  eclipse.setIntensity(0);
+  heroEclipse.setIntensity(1);
   document.querySelector(".hero-title")?.classList.add("is-in");
 }
 
@@ -397,7 +397,6 @@ function setupVideo(): void {
 
   const press = () => {
     haptic(10);
-    audio.play("tap");
   };
   playBtn.addEventListener("pointerdown", press);
   video.addEventListener("pointerdown", press);
@@ -421,16 +420,9 @@ function setupScroll(): void {
     const max = Math.max(1, document.body.scrollHeight - window.innerHeight);
     const p = window.scrollY / max;
     eclipse.setScroll(p);
-    const heroFade = Math.max(0.2, 1 - window.scrollY / (window.innerHeight * 0.85));
-    eclipse.setIntensity(introDone ? heroFade : 0.2);
-
-    const heroD = document.querySelector<HTMLElement>(".hero-d");
-    if (heroD && window.scrollY < window.innerHeight * 0.85) {
-      const box = heroD.getBoundingClientRect();
-      eclipse.setCenter((box.left + box.width / 2) / window.innerWidth, (box.top + box.height / 2) / window.innerHeight);
-    } else {
-      eclipse.setCenter(0.5, 0.38);
-    }
+    eclipse.setCenter(0.5, 0.42);
+    eclipse.setIntensity(introDone ? 0 : 0.16);
+    heroEclipse.setIntensity(introDone ? 1 : 0);
 
     const sys = document.getElementById("sistemas");
     if (sys) {
@@ -458,7 +450,6 @@ function setupScroll(): void {
   window.addEventListener(
     "scroll",
     () => {
-      lastScrollAt = performance.now();
       requestScroll();
     },
     { passive: true },
@@ -492,6 +483,7 @@ function setupScroll(): void {
       if (id === "conoce") {
         restart(zoomVeil);
         eclipse.pulseBurst(0.8);
+        heroEclipse.pulseBurst(0.45);
       }
     });
   };
@@ -581,12 +573,12 @@ function setupPointer(): void {
     const nx = x / window.innerWidth;
     const ny = y / window.innerHeight;
     eclipse.setPointer(nx, ny);
+    heroEclipse.setPointer(0.5, 0.5);
     embers.setPointer(nx, ny);
   };
   window.addEventListener(
     "pointermove",
     (e) => {
-      if (e.pointerType === "mouse") lastMouseMove = performance.now();
       move(e.clientX, e.clientY);
     },
     { passive: true },
@@ -601,41 +593,18 @@ function setupPointer(): void {
   );
 }
 
-function playShimmer(): void {
-  const now = performance.now();
-  if (now - lastShimmer < SHIMMER_GAP_MS) return;
-  lastShimmer = now;
-  audio.play("shimmer");
-}
-
-function setupUiSounds(): void {
-  document.querySelectorAll<HTMLElement>(".glass-card, .btn, .chips li").forEach((el) => {
-    el.addEventListener("pointerenter", (event) => {
-      if (event.pointerType !== "mouse") return;
-      if (performance.now() - lastMouseMove > 90) return;
-      if (performance.now() - lastScrollAt < 220) return;
-      playShimmer();
-    });
-  });
-  document.addEventListener("pointerdown", (event) => {
-    const target = event.target as HTMLElement | null;
-    if (!target?.closest(".glass-card, .btn, .chips li, summary")) return;
-    audio.play("chime");
-    haptic(10);
-  });
-}
-
 function boot(): void {
   document.body.classList.add("is-locked");
   setupCopy();
   eclipse.mount();
+  heroEclipse.mount();
   embers.mount();
   eclipse.start();
+  heroEclipse.start();
   embers.start();
   setupPointer();
   setupVideo();
   setupScroll();
-  setupUiSounds();
 
   $("enter-sound").addEventListener("pointerdown", () => {
     void audio.unlock(true);

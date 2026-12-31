@@ -529,14 +529,31 @@ main,
 
 .hero-d-wrap {
   position: relative;
+  z-index: 0;
   width: min(78vw, 340px);
   height: min(62vw, 280px);
   display: grid;
   place-items: center;
-  margin: 4px 0 8px;
+  margin: 4px 0 56px;
+  overflow: visible;
+}
+
+.hero-eclipse {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(86vw, 420px);
+  height: min(86vw, 420px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: radial-gradient(circle, #000 58%, rgba(0, 0, 0, 0.55) 70%, transparent 78%);
+  mask-image: radial-gradient(circle, #000 58%, rgba(0, 0, 0, 0.55) 70%, transparent 78%);
 }
 
 .hero-d {
+  position: relative;
+  z-index: 1;
   width: 46%;
   height: 46%;
   margin: 0;
@@ -549,6 +566,16 @@ main,
     transform: scale(1.02);
     opacity: 0.92;
   }
+}
+
+.hero-mark,
+.hero-title,
+.hero-sub,
+.hero .chips,
+.hero-actions,
+.hero-planes {
+  position: relative;
+  z-index: 2;
 }
 
 .hero-title {
