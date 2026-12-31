@@ -1088,8 +1088,75 @@ main,
 }
 
 .plan-actions .btn,
-.plan-founder .btn {
+.plan-founder .btn,
+.plan .btn {
   width: 100%;
+}
+
+.period-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  margin: 0 0 12px;
+}
+
+.period-tab {
+  appearance: none;
+  border: 1px solid rgba(245, 199, 142, 0.35);
+  background: transparent;
+  color: var(--cream);
+  border-radius: 999px;
+  min-height: 36px;
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+
+.period-tab.is-on {
+  background: linear-gradient(180deg, #f8d7a8, #e58746);
+  color: #1a1008;
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.pay-line {
+  max-width: 36rem;
+  margin: 16px auto 0;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+.support,
+.invite {
+  text-align: center;
+}
+
+.support .section-lead,
+.invite .section-lead {
+  max-width: 36rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.proof-videos,
+.proof-shots {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.proof-link {
+  display: block;
+  text-decoration: none;
+  color: var(--gold);
+}
+
+.proof-shots img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
 }
 
 .plan-badge {

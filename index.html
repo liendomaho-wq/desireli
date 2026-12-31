@@ -330,30 +330,38 @@
         <h2 class="section-title slam" data-slam>Elige cómo quieres a Desireli</h2>
         <p class="section-lead">Empieza gratis. Premium libera todas sus funciones.</p>
         <div class="founder-meter" id="founder-meter">
-          <p>Fundadores reservados: <strong id="founder-count">0</strong> de 100</p>
-          <div class="founder-track" id="founder-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Fundadores reservados">
-            <span class="founder-bar" id="founder-bar"></span>
+          <p id="founder-limited">Plazas limitadas a 100 Fundadores</p>
+          <div id="founder-progress" hidden>
+            <p>Fundadores reservados: <strong id="founder-count">0</strong> de 100</p>
+            <div class="founder-track" id="founder-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Fundadores reservados">
+              <span class="founder-bar" id="founder-bar"></span>
+            </div>
           </div>
         </div>
         <div class="testimonials" id="testimonials" hidden></div>
         <div class="plans">
           <article class="glass-card plan" data-stagger>
             <p class="plan-kicker">Para siempre</p>
-            <h3>Desireli Gratis</h3>
+            <h3>Gratis</h3>
             <p class="plan-price"><span>$0</span></p>
             <ul>
-              <li>Llamadas y chat con IA (20 respuestas al día)</li>
-              <li>Voz humana natural</li>
-              <li>Funciones locales ilimitadas: alarmas, recordatorios, abrir apps, tasa BCV y conversor, notas, burbuja flotante</li>
-              <li>7 días de Premium completo al instalar</li>
+              <li>20 respuestas IA al día</li>
+              <li>Funciones locales ilimitadas</li>
+              <li>7 días Premium de regalo</li>
             </ul>
+            <a class="btn btn-ghost plan-wa" id="plan-free" href="#planes">Quiero Desireli Gratis</a>
           </article>
           <article class="glass-card plan plan-premium" data-stagger>
             <p class="plan-badge">Recomendado</p>
             <p class="plan-kicker">Todo Desireli</p>
-            <h3>Desireli Premium</h3>
-            <p class="plan-price"><span>$5</span> al mes</p>
-            <p class="plan-alt">o <strong>$45 al año</strong> · Ahorra $15</p>
+            <h3>Premium</h3>
+            <div class="period-tabs" role="tablist" aria-label="Periodo de Premium">
+              <button type="button" class="period-tab" role="tab" id="period-semanal" data-period="semanal" aria-selected="false">Semanal</button>
+              <button type="button" class="period-tab is-on" role="tab" id="period-mensual" data-period="mensual" aria-selected="true">Mensual</button>
+              <button type="button" class="period-tab" role="tab" id="period-anual" data-period="anual" aria-selected="false">Anual</button>
+            </div>
+            <p class="plan-price" id="premium-price"><span>$5</span> al mes</p>
+            <p class="plan-alt" id="premium-note">Mensual · $5</p>
             <ul>
               <li>IA ilimitada</li>
               <li>Lee y responde WhatsApp y Telegram, y escribe y toca por ti en cualquier app</li>
@@ -361,36 +369,46 @@
               <li>Crea PDF, Excel y Word, genera imágenes con IA, escribe código</li>
               <li>Traductor en vivo, transcripción de reuniones, resumen matutino, modo conducción y rutinas por voz</li>
             </ul>
-            <div class="plan-actions">
-              <a class="btn btn-gold plan-wa" id="plan-monthly" href="#planes">Elegir Premium mensual</a>
-              <a class="btn btn-ghost plan-wa" id="plan-yearly" href="#planes">Elegir Premium anual</a>
-            </div>
+            <a class="btn btn-gold plan-wa" id="plan-premium" href="#planes">Elegir Premium mensual</a>
           </article>
           <article class="glass-card plan plan-founder" data-stagger>
             <p class="plan-badge plan-badge-founder">Preventa Fundador</p>
             <p class="plan-kicker">Edición limitada</p>
             <h3>Fundador</h3>
             <p class="plan-price"><span>$25</span> de por vida</p>
-            <p class="plan-presale">Preventa abierta: sé de los primeros 100 y recibe Desireli antes que nadie.</p>
+            <p class="plan-presale">Para los primeros 100. Recibe Desireli antes que nadie.</p>
             <ul>
               <li>Premium para siempre</li>
               <li>Insignia de Fundador</li>
               <li>Solo para los primeros 100</li>
             </ul>
-            <p class="plan-limit">Cupos limitados: solo los primeros 100</p>
             <a class="btn btn-gold plan-wa" id="plan-founder" href="#planes">Quiero ser Fundador</a>
           </article>
         </div>
         <p class="fine plan-wa-status" id="plan-status"></p>
-        <div class="pay-row" aria-label="Formas de pago">
-          <p>Paga por WhatsApp con Pago Móvil, Zinli, Wally o Binance (USDT). Recibes un código que activa Premium en tu teléfono.</p>
-          <ul class="pay-badges">
-            <li>Pago Móvil</li>
-            <li>Zinli</li>
-            <li>Wally</li>
-            <li>Binance (USDT)</li>
-          </ul>
-        </div>
+        <p class="pay-line">Paga en bolívares por Pago Móvil a tasa BCV, o con Zinli, Wally o Binance (USDT)</p>
+      </section>
+
+      <section class="section support" id="apoya">
+        <p class="kicker">Apoyo</p>
+        <h2 class="section-title slam" data-slam>Apoya a Desireli</h2>
+        <p class="section-lead">Con una donación de $10 o más recibes 2 meses de Premium y la insignia «Colaborador», y ayudas a mantener mis servidores.</p>
+        <a class="btn btn-ghost" id="support-btn" href="#apoya">Quiero apoyar a Desireli</a>
+        <p class="fine" id="support-status"></p>
+      </section>
+
+      <section class="section invite" id="invita">
+        <p class="kicker">Recomendación</p>
+        <h2 class="section-title slam" data-slam>Invita y gana</h2>
+        <p class="section-lead">Si un amigo paga cualquier plan con tu recomendación, tú recibes 1 semana de Premium gratis. Solo dile que mencione tu nombre al escribirnos por WhatsApp.</p>
+        <a class="btn btn-gold" id="invite-btn" href="https://wa.me/?text=" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
+      </section>
+
+      <section class="section" id="accion" hidden>
+        <p class="kicker">Pruebas reales</p>
+        <h2 class="section-title slam" data-slam>Desireli en acción</h2>
+        <div class="proof-videos" id="proof-videos"></div>
+        <div class="proof-shots" id="proof-shots"></div>
       </section>
 
       <section class="section" id="descarga">
@@ -432,8 +450,8 @@
           <details class="glass-card">
             <summary>¿Cómo activo Premium?</summary>
             <p>
-              Elige Premium mensual, Premium anual o Fundador y escríbenos por WhatsApp. Pagas con Pago Móvil, Zinli,
-              Wally o Binance (USDT) y recibes un código que activa Premium en tu teléfono.
+              Elige Premium semanal, mensual o anual, o Fundador, y escríbenos por WhatsApp. Pagas en bolívares por Pago
+              Móvil a tasa BCV, o con Zinli, Wally o Binance (USDT), y recibes un código que activa Premium en tu teléfono.
             </p>
           </details>
           <details class="glass-card">
@@ -457,31 +475,6 @@
             <p>Escríbenos por WhatsApp y te ayudamos.</p>
           </details>
         </div>
-      </section>
-
-      <section class="section collab" id="colabora">
-        <p class="kicker">Juntos</p>
-        <h2 class="section-title slam" data-slam>Colabora con Desireli</h2>
-        <svg class="heart" viewBox="0 0 64 58" aria-hidden="true">
-          <path d="M32 54S6 38 6 20C6 10 13 4 22 4c6 0 9 4 10 8 1-4 4-8 10-8 9 0 16 6 16 16 0 18-26 34-26 34z" fill="url(#hg)" />
-          <defs>
-            <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#ffe2b0" />
-              <stop offset="1" stop-color="#e58746" />
-            </linearGradient>
-          </defs>
-        </svg>
-        <p class="section-lead">
-          Gracias por estar aquí. Desireli vive en servidores para poder escucharte y acompañarte. Si quieres ayudar a
-          mantenerla en marcha, para que pueda darte un servicio aún mejor, lo coordinamos contigo por WhatsApp.
-        </p>
-        <div class="donate glass-card">
-          <h3>Donaciones</h3>
-          <p>Cualquier monto ayuda a mantener los servidores en marcha.</p>
-          <p>Las donaciones de $10 o más incluyen 2 meses de Premium y la insignia «Colaborador» en la app.</p>
-        </div>
-        <a class="btn btn-gold" id="collab-btn" href="#contacto" data-sfx="tap">Quiero colaborar</a>
-        <p class="fine" id="collab-status"></p>
       </section>
 
       <section class="section contact" id="contacto">

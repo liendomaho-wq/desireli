@@ -2,17 +2,24 @@ import "./styles.css";
 import {
   APK_URL,
   apkReady,
+  CAPTURAS_CLIENTES,
+  FUNDADORES_MOSTRAR_DESDE,
   FUNDADORES_RESERVADOS,
   FUNDADORES_TOTAL,
+  PRUEBAS_VIDEOS,
   TESTIMONIOS,
   whatsappHref,
-  WHATSAPP_COLLAB_MESSAGE,
+  whatsappShareHref,
   WHATSAPP_DISPLAY,
   WHATSAPP_FOUNDER,
+  WHATSAPP_GRATIS,
   WHATSAPP_HELP_MESSAGE,
   WHATSAPP_INSTALL_MESSAGE,
+  WHATSAPP_INVITE_MESSAGE,
   WHATSAPP_PREMIUM_MONTHLY,
+  WHATSAPP_PREMIUM_WEEKLY,
   WHATSAPP_PREMIUM_YEARLY,
+  WHATSAPP_SUPPORT_MESSAGE,
   WHATSAPP_WANT_MESSAGE,
 } from "./config";
 import { DesireliAudio, haptic } from "./audio";
@@ -96,10 +103,12 @@ function setupCopy(): void {
 
   bindWhatsApp("whatsapp-btn", "whatsapp-status", WHATSAPP_HELP_MESSAGE, "Escríbenos por WhatsApp");
   bindWhatsApp("install-btn", "install-status", WHATSAPP_INSTALL_MESSAGE, "Pedir la guía por WhatsApp");
-  bindWhatsApp("collab-btn", "collab-status", WHATSAPP_COLLAB_MESSAGE, "Quiero colaborar");
-  bindPlanButton("plan-monthly", WHATSAPP_PREMIUM_MONTHLY, "Elegir Premium mensual");
-  bindPlanButton("plan-yearly", WHATSAPP_PREMIUM_YEARLY, "Elegir Premium anual");
+  bindWhatsApp("support-btn", "support-status", WHATSAPP_SUPPORT_MESSAGE, "Quiero apoyar a Desireli");
+  bindPlanButton("plan-free", WHATSAPP_GRATIS, "Quiero Desireli Gratis");
   bindPlanButton("plan-founder", WHATSAPP_FOUNDER, "Quiero ser Fundador");
+  setupPremiumPeriods();
+  const invite = document.getElementById("invite-btn") as HTMLAnchorElement | null;
+  if (invite) invite.href = whatsappShareHref(WHATSAPP_INVITE_MESSAGE);
   bindPlanButton("sticky-cta", WHATSAPP_WANT_MESSAGE, "Quiero a Desireli");
   const planStatus = document.getElementById("plan-status");
   if (planStatus) {
@@ -694,17 +703,74 @@ function escapeHtml(value: string): string {
   });
 }
 
+const PREMIUM_PERIODS = {
+  semanal: { price: "$3", unit: "a la semana", note: "Semanal · $3", message: WHATSAPP_PREMIUM_WEEKLY, label: "Elegir Premium semanal" },
+  mensual: { price: "$5", unit: "al mes", note: "Mensual · $5", message: WHATSAPP_PREMIUM_MONTHLY, label: "Elegir Premium mensual" },
+  anual: { price: "$45", unit: "al año", note: "Anual · ahorras $15", message: WHATSAPP_PREMIUM_YEARLY, label: "Elegir Premium anual" },
+} as const;
+
+type PremiumPeriod = keyof typeof PREMIUM_PERIODS;
+
+function setupPremiumPeriods(): void {
+  const price = document.getElementById("premium-price");
+  const note = document.getElementById("premium-note");
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>(".period-tab")];
+  const apply = (period: PremiumPeriod) => {
+    const choice = PREMIUM_PERIODS[period];
+    if (price) price.innerHTML = `<span>${choice.price}</span> ${choice.unit}`;
+    if (note) note.textContent = choice.note;
+    bindPlanButton("plan-premium", choice.message, choice.label);
+    tabs.forEach((tab) => {
+      const on = tab.dataset.period === period;
+      tab.classList.toggle("is-on", on);
+      tab.setAttribute("aria-selected", on ? "true" : "false");
+    });
+  };
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const period = tab.dataset.period;
+      if (period === "semanal" || period === "mensual" || period === "anual") apply(period);
+    });
+  });
+  apply("mensual");
+}
+
+function setupProof(): void {
+  const section = document.getElementById("accion");
+  const videos = document.getElementById("proof-videos");
+  const shots = document.getElementById("proof-shots");
+  if (!section || !videos || !shots) return;
+  if (PRUEBAS_VIDEOS.length === 0 && CAPTURAS_CLIENTES.length === 0) {
+    section.hidden = true;
+    return;
+  }
+  section.hidden = false;
+  videos.innerHTML = PRUEBAS_VIDEOS.map(
+    (item) =>
+      `<a class="glass-card proof-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.titulo)}</a>`,
+  ).join("");
+  shots.innerHTML = CAPTURAS_CLIENTES.map(
+    (item) =>
+      `<figure class="glass-card"><img src="${escapeHtml(resolveAssetUrl(item.src))}" alt="${escapeHtml(item.alt)}" loading="lazy" width="280" height="500" /></figure>`,
+  ).join("");
+}
+
 function setupFounders(): void {
   const reserved = Math.max(0, Math.min(FUNDADORES_TOTAL, Math.round(FUNDADORES_RESERVADOS)));
   const count = document.getElementById("founder-count");
   const bar = document.getElementById("founder-bar");
   const track = document.getElementById("founder-track");
   const meter = document.getElementById("founder-meter");
+  const limited = document.getElementById("founder-limited");
+  const progress = document.getElementById("founder-progress");
+  const showCount = reserved >= FUNDADORES_MOSTRAR_DESDE;
+  if (limited) limited.hidden = showCount;
+  if (progress) progress.hidden = !showCount;
   if (track) {
     track.setAttribute("aria-valuenow", String(reserved));
     track.setAttribute("aria-valuemax", String(FUNDADORES_TOTAL));
   }
-  if (count && bar && meter) {
+  if (showCount && count && bar && meter) {
     const reveal = () => {
       animateCount(count, reserved);
       bar.style.setProperty("--p", String(reserved / FUNDADORES_TOTAL));
@@ -776,6 +842,7 @@ function boot(): void {
   setupScroll();
   setupDemo();
   setupFounders();
+  setupProof();
   setupStickyCta();
 
   $("enter-sound").addEventListener("pointerdown", () => {
