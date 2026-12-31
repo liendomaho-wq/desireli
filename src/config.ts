@@ -21,6 +21,19 @@ export const WHATSAPP_PREMIUM_MONTHLY = "Hola, quiero elegir Desireli Premium me
 export const WHATSAPP_PREMIUM_YEARLY = "Hola, quiero elegir Desireli Premium anual";
 export const WHATSAPP_FOUNDER = "Hola, quiero ser Fundador de Desireli ($25 de por vida)";
 export const WHATSAPP_INSTALL_MESSAGE = "Hola, quiero la guía de instalación de Desireli";
+export const WHATSAPP_WANT_MESSAGE = "Hola, quiero a Desireli";
+
+/**
+ * Cupos de Fundador ya reservados, de 0 a 100.
+ * Para actualizar el contador de la página, cambia solo este número
+ * (por ejemplo 12) y vuelve a publicar el sitio.
+ */
+export const FUNDADORES_RESERVADOS = 0;
+
+export const FUNDADORES_TOTAL = 100;
+
+/** Testimonios visibles en la página. Déjalos vacíos para ocultar el bloque. */
+export const TESTIMONIOS: { nombre: string; texto: string }[] = [];
 
 export function whatsappHref(message: string): string | null {
   const digits = WHATSAPP_NUMBER.replace(/\D/g, "");

@@ -38,6 +38,7 @@
     <link rel="manifest" href="%BASE_URL%site.webmanifest" />
     <link rel="preload" href="%BASE_URL%fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="%BASE_URL%fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%img/d-emblem.webp" as="image" type="image/webp" />
     <link rel="stylesheet" href="%BASE_URL%fonts/fonts.css" />
     <script type="application/ld+json">
       {
@@ -62,7 +63,11 @@
 
     <div id="sound-gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
       <div class="gate-card">
-        <img class="gate-d" src="%BASE_URL%img/d-emblem.jpg" alt="" width="120" height="120" />
+        <picture>
+          <source type="image/avif" srcset="%BASE_URL%img/d-emblem.avif" />
+          <source type="image/webp" srcset="%BASE_URL%img/d-emblem.webp" />
+          <img class="gate-d" src="%BASE_URL%img/d-emblem.jpg" alt="" width="120" height="120" />
+        </picture>
         <p class="wordmark">D E S I R E L I</p>
         <p id="gate-title" class="gate-title">Una experiencia para sentir</p>
         <p class="gate-copy">Luz, movimiento y sonido cinematográfico. Toca para entrar.</p>
@@ -75,7 +80,11 @@
       <canvas id="intro-fx" aria-hidden="true"></canvas>
       <div class="intro-stage">
         <div class="intro-burst" id="intro-burst"></div>
-        <img class="intro-d" id="intro-d" src="%BASE_URL%img/d-emblem.jpg" alt="" width="220" height="220" />
+        <picture>
+          <source type="image/avif" srcset="%BASE_URL%img/d-emblem.avif" />
+          <source type="image/webp" srcset="%BASE_URL%img/d-emblem.webp" />
+          <img class="intro-d" id="intro-d" src="%BASE_URL%img/d-emblem.jpg" alt="" width="220" height="220" />
+        </picture>
         <p class="wordmark intro-word" id="intro-word">D E S I R E L I</p>
       </div>
       <button type="button" class="intro-skip" id="intro-skip">Saltar</button>
@@ -91,7 +100,11 @@
 
     <header class="topbar" id="topbar" hidden>
       <a class="topbar-brand" href="#inicio">
-        <img src="%BASE_URL%img/d-icon.jpg" alt="" width="36" height="36" />
+        <picture>
+          <source type="image/avif" srcset="%BASE_URL%img/d-icon.avif" />
+          <source type="image/webp" srcset="%BASE_URL%img/d-icon.webp" />
+          <img src="%BASE_URL%img/d-icon.jpg" alt="" width="36" height="36" />
+        </picture>
         <span>D E S I R E L I</span>
       </a>
       <nav class="topnav" aria-label="Secciones">
@@ -103,7 +116,11 @@
       <section class="hero" id="inicio">
         <div class="hero-d-wrap reveal-hero">
           <canvas class="hero-eclipse" id="hero-eclipse" aria-hidden="true"></canvas>
-          <img class="hero-d" src="%BASE_URL%img/d-emblem.jpg" alt="Emblema de Desireli, una D de bronce" width="280" height="280" />
+          <picture>
+            <source type="image/avif" srcset="%BASE_URL%img/d-emblem.avif" />
+            <source type="image/webp" srcset="%BASE_URL%img/d-emblem.webp" />
+            <img class="hero-d" src="%BASE_URL%img/d-emblem.jpg" alt="Emblema de Desireli, una D de bronce" width="280" height="280" fetchpriority="high" />
+          </picture>
         </div>
         <p class="wordmark hero-mark reveal-hero">D E S I R E L I</p>
         <h1 class="hero-title slam" data-slam>Muy pronto, para todos</h1>
@@ -123,6 +140,33 @@
         <a class="hero-planes reveal-hero" href="#planes">Ver planes</a>
       </section>
 
+      <section class="section" id="demo">
+        <p class="kicker">En 5 segundos</p>
+        <h2 class="section-title slam" data-slam>Así te ayuda Desireli</h2>
+        <p class="section-lead">Le mandas una nota de voz. Ella responde y te deja el recordatorio.</p>
+        <div class="demo-phone" id="demo-phone">
+          <div class="demo-shell">
+            <div class="demo-notch" aria-hidden="true"></div>
+            <div class="demo-screen">
+              <p class="demo-who">Desireli</p>
+              <div class="demo-voice" data-demo="voice">
+                <span class="demo-wave" aria-hidden="true">
+                  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </span>
+                <span>Nota de voz · 0:04</span>
+              </div>
+              <p class="demo-bubble" data-demo="reply">Listo. Te aviso mañana a las 9 para pagar la luz.</p>
+              <article class="demo-card" data-demo="card">
+                <p>Recordatorio</p>
+                <strong>Pagar luz</strong>
+                <span>mañana · 9:00 AM</span>
+              </article>
+            </div>
+          </div>
+        </div>
+        <p class="sr-only">Demostración sin sonido: Desireli recibe una nota de voz, responde y crea el recordatorio de pagar la luz mañana a las 9:00 AM.</p>
+      </section>
+
       <section class="section" id="conoce">
         <p class="kicker">El tráiler</p>
         <h2 class="section-title slam" data-slam>Conoce a Desireli</h2>
@@ -135,7 +179,7 @@
               playsinline
               webkit-playsinline
               preload="none"
-              poster="%BASE_URL%media/poster.jpg"
+              poster="%BASE_URL%media/poster.webp"
               data-src="%BASE_URL%media/desireli-lanzamiento.mp4"
             ></video>
             <button type="button" class="play-btn" id="play-video" aria-label="Reproducir el video de lanzamiento">
@@ -285,6 +329,13 @@
         <p class="kicker">Planes</p>
         <h2 class="section-title slam" data-slam>Elige cómo quieres a Desireli</h2>
         <p class="section-lead">Empieza gratis. Premium libera todas sus funciones.</p>
+        <div class="founder-meter" id="founder-meter">
+          <p>Fundadores reservados: <strong id="founder-count">0</strong> de 100</p>
+          <div class="founder-track" id="founder-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Fundadores reservados">
+            <span class="founder-bar" id="founder-bar"></span>
+          </div>
+        </div>
+        <div class="testimonials" id="testimonials" hidden></div>
         <div class="plans">
           <article class="glass-card plan" data-stagger>
             <p class="plan-kicker">Para siempre</p>
@@ -443,10 +494,16 @@
     </main>
 
     <footer class="footer">
-      <img src="%BASE_URL%img/d-icon.jpg" alt="Emblema de Desireli" width="64" height="64" />
+      <picture>
+        <source type="image/avif" srcset="%BASE_URL%img/d-icon.avif" />
+        <source type="image/webp" srcset="%BASE_URL%img/d-icon.webp" />
+        <img src="%BASE_URL%img/d-icon.jpg" alt="Emblema de Desireli" width="64" height="64" loading="lazy" />
+      </picture>
       <p>Desireli · Hecha en Venezuela</p>
       <p class="year">2026</p>
     </footer>
+
+    <a class="sticky-cta" id="sticky-cta" href="#contacto" hidden>Quiero a Desireli</a>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

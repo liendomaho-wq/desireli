@@ -2,6 +2,9 @@ import "./styles.css";
 import {
   APK_URL,
   apkReady,
+  FUNDADORES_RESERVADOS,
+  FUNDADORES_TOTAL,
+  TESTIMONIOS,
   whatsappHref,
   WHATSAPP_COLLAB_MESSAGE,
   WHATSAPP_DISPLAY,
@@ -10,6 +13,7 @@ import {
   WHATSAPP_INSTALL_MESSAGE,
   WHATSAPP_PREMIUM_MONTHLY,
   WHATSAPP_PREMIUM_YEARLY,
+  WHATSAPP_WANT_MESSAGE,
 } from "./config";
 import { DesireliAudio, haptic } from "./audio";
 import { EclipseScene, EmberField } from "./eclipse";
@@ -96,6 +100,7 @@ function setupCopy(): void {
   bindPlanButton("plan-monthly", WHATSAPP_PREMIUM_MONTHLY, "Elegir Premium mensual");
   bindPlanButton("plan-yearly", WHATSAPP_PREMIUM_YEARLY, "Elegir Premium anual");
   bindPlanButton("plan-founder", WHATSAPP_FOUNDER, "Quiero ser Fundador");
+  bindPlanButton("sticky-cta", WHATSAPP_WANT_MESSAGE, "Quiero a Desireli");
   const planStatus = document.getElementById("plan-status");
   if (planStatus) {
     planStatus.textContent = whatsappHref(WHATSAPP_PREMIUM_MONTHLY) ? WHATSAPP_DISPLAY : "Número disponible muy pronto";
@@ -351,6 +356,7 @@ function finishIntro(): void {
   document.body.classList.add("is-ready");
   topbar.hidden = false;
   eclipse.setIntensity(0);
+  eclipse.clear();
   heroEclipse.setIntensity(1);
   document.querySelector(".hero-title")?.classList.add("is-in");
 }
@@ -569,11 +575,12 @@ function animateCount(el: HTMLElement, target: number): void {
 }
 
 function setupPointer(): void {
+  if (reduced) return;
   const move = (x: number, y: number) => {
     const nx = x / window.innerWidth;
     const ny = y / window.innerHeight;
     eclipse.setPointer(nx, ny);
-    heroEclipse.setPointer(0.5, 0.5);
+    heroEclipse.setPointer(nx, ny);
     embers.setPointer(nx, ny);
   };
   window.addEventListener(
@@ -593,6 +600,168 @@ function setupPointer(): void {
   );
 }
 
+let tiltStarted = false;
+
+function startTilt(): void {
+  if (tiltStarted || reduced) return;
+  tiltStarted = true;
+  let tiltTick = 0;
+  let beta = 45;
+  let gamma = 0;
+  window.addEventListener(
+    "deviceorientation",
+    (event) => {
+      if (event.beta == null || event.gamma == null) return;
+      beta = event.beta;
+      gamma = event.gamma;
+      if (tiltTick) return;
+      tiltTick = requestAnimationFrame(() => {
+        tiltTick = 0;
+        const nx = Math.min(0.82, Math.max(0.18, 0.5 + gamma / 80));
+        const ny = Math.min(0.82, Math.max(0.18, 0.5 + (beta - 45) / 80));
+        eclipse.setPointer(nx, ny);
+        heroEclipse.setPointer(nx, ny);
+        embers.setPointer(nx, ny);
+      });
+    },
+    { passive: true },
+  );
+}
+
+function askTilt(): void {
+  if (reduced || tiltStarted) return;
+  const Orientation = window.DeviceOrientationEvent as
+    | (typeof DeviceOrientationEvent & { requestPermission?: () => Promise<string> })
+    | undefined;
+  if (!Orientation) return;
+  if (typeof Orientation.requestPermission === "function") {
+    void Orientation.requestPermission()
+      .then((state) => {
+        if (state === "granted") startTilt();
+      })
+      .catch(() => undefined);
+    return;
+  }
+  startTilt();
+}
+
+function setupDemo(): void {
+  const phone = document.getElementById("demo-phone");
+  if (!phone) return;
+  const steps = ["is-voice", "is-reply", "is-card"] as const;
+  if (reduced) {
+    phone.classList.add(...steps);
+    return;
+  }
+  let timers: number[] = [];
+  let running = false;
+  const clear = () => {
+    timers.forEach((id) => window.clearTimeout(id));
+    timers = [];
+  };
+  const cycle = () => {
+    clear();
+    phone.classList.remove(...steps);
+    timers.push(window.setTimeout(() => phone.classList.add("is-voice"), 280));
+    timers.push(window.setTimeout(() => phone.classList.add("is-reply"), 1700));
+    timers.push(window.setTimeout(() => phone.classList.add("is-card"), 3100));
+    timers.push(window.setTimeout(cycle, 6200));
+  };
+  const io = new IntersectionObserver(
+    (entries) => {
+      const visible = entries.some((entry) => entry.isIntersecting);
+      if (visible && !running) {
+        running = true;
+        cycle();
+      } else if (!visible && running) {
+        running = false;
+        clear();
+        phone.classList.remove(...steps);
+      }
+    },
+    { threshold: 0.35 },
+  );
+  io.observe(phone);
+}
+
+function escapeHtml(value: string): string {
+  return value.replace(/[&<>"']/g, (ch) => {
+    if (ch === "&") return "&amp;";
+    if (ch === "<") return "&lt;";
+    if (ch === ">") return "&gt;";
+    if (ch === '"') return "&quot;";
+    return "&#39;";
+  });
+}
+
+function setupFounders(): void {
+  const reserved = Math.max(0, Math.min(FUNDADORES_TOTAL, Math.round(FUNDADORES_RESERVADOS)));
+  const count = document.getElementById("founder-count");
+  const bar = document.getElementById("founder-bar");
+  const track = document.getElementById("founder-track");
+  const meter = document.getElementById("founder-meter");
+  if (track) {
+    track.setAttribute("aria-valuenow", String(reserved));
+    track.setAttribute("aria-valuemax", String(FUNDADORES_TOTAL));
+  }
+  if (count && bar && meter) {
+    const reveal = () => {
+      animateCount(count, reserved);
+      bar.style.setProperty("--p", String(reserved / FUNDADORES_TOTAL));
+      bar.classList.add("is-in");
+    };
+    if (reduced) reveal();
+    else {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((entry) => entry.isIntersecting)) return;
+          reveal();
+          io.disconnect();
+        },
+        { threshold: 0.5 },
+      );
+      io.observe(meter);
+    }
+  }
+
+  const slot = document.getElementById("testimonials");
+  if (!slot || TESTIMONIOS.length === 0) return;
+  slot.hidden = false;
+  slot.innerHTML = TESTIMONIOS.map(
+    (item) =>
+      `<blockquote class="glass-card"><p>${escapeHtml(item.texto)}</p><footer>${escapeHtml(item.nombre)}</footer></blockquote>`,
+  ).join("");
+}
+
+function setupStickyCta(): void {
+  const cta = document.getElementById("sticky-cta");
+  const hero = document.getElementById("inicio");
+  const footer = document.querySelector("footer");
+  if (!cta || !hero || !footer) return;
+  let pastHero = false;
+  let nearEnd = false;
+  const sync = () => {
+    const show = pastHero && !nearEnd && window.matchMedia("(max-width: 899px)").matches;
+    cta.hidden = !show;
+    cta.classList.toggle("is-on", show);
+  };
+  new IntersectionObserver(
+    ([entry]) => {
+      pastHero = !entry.isIntersecting;
+      sync();
+    },
+    { threshold: 0.2 },
+  ).observe(hero);
+  new IntersectionObserver(
+    ([entry]) => {
+      nearEnd = entry.isIntersecting;
+      sync();
+    },
+    { rootMargin: "0px 0px -12% 0px", threshold: 0.01 },
+  ).observe(footer);
+  window.addEventListener("resize", sync, { passive: true });
+}
+
 function boot(): void {
   document.body.classList.add("is-locked");
   setupCopy();
@@ -605,12 +774,21 @@ function boot(): void {
   setupPointer();
   setupVideo();
   setupScroll();
+  setupDemo();
+  setupFounders();
+  setupStickyCta();
 
   $("enter-sound").addEventListener("pointerdown", () => {
     void audio.unlock(true);
   });
-  $("enter-sound").addEventListener("click", () => void enter(true));
-  $("enter-silent").addEventListener("click", () => void enter(false));
+  $("enter-sound").addEventListener("click", () => {
+    askTilt();
+    void enter(true);
+  });
+  $("enter-silent").addEventListener("click", () => {
+    askTilt();
+    void enter(false);
+  });
   soundToggle.addEventListener("pointerdown", () => {
     if (soundToggle.getAttribute("aria-pressed") !== "true") void audio.unlock(true);
   });

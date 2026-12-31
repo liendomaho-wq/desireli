@@ -217,6 +217,23 @@ export class EclipseScene {
     cancelAnimationFrame(this.raf);
   }
 
+  clear(): void {
+    this.stop();
+    const gl = this.gl;
+    if (gl) {
+      gl.clearColor(0, 0, 0, this.emblem ? 0 : 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      return;
+    }
+    const ctx = this.ctx2d;
+    if (!ctx) return;
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    if (!this.emblem) {
+      ctx.fillStyle = "#060504";
+      ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+  }
+
   private frame(): void {
     this.pointer.x += (this.target.x - this.pointer.x) * 0.06;
     this.pointer.y += (this.target.y - this.pointer.y) * 0.06;
@@ -249,12 +266,12 @@ export class EclipseScene {
   private resize(): void {
     const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 760 ? 1.35 : 1.75);
     if (this.emblem) {
-      const span = Math.round(Math.min(window.innerWidth, window.innerHeight) * (window.innerWidth >= 900 ? 0.78 : 0.86));
+      const span = Math.round(Math.min(window.innerWidth, window.innerHeight) * (window.innerWidth >= 900 ? 0.56 : 0.68));
       this.canvas.style.width = `${span}px`;
       this.canvas.style.height = `${span}px`;
       this.canvas.width = Math.floor(span * dpr);
       this.canvas.height = Math.floor(span * dpr);
-      const viewportScale = window.innerWidth >= 900 ? 0.78 : 1;
+      const viewportScale = window.innerWidth >= 900 ? 0.56 : 0.78;
       this.scale = (Math.min(window.innerWidth, window.innerHeight) * viewportScale) / span;
       this.center = { x: 0.5, y: 0.5 };
       return;
