@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Desireli · Asistente de voz con IA, hecha en Venezuela</title>
+    <meta
+      name="description"
+      content="Desireli es tu asistente con voz humana que habla como una persona de verdad y hace las cosas por ti en tu teléfono. Muy pronto, para todos."
+    />
+    <meta name="theme-color" content="#060504" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="robots" content="index,follow" />
+    <link rel="canonical" href="https://liendomaho-wq.github.io/desireli/" />
+    <meta property="og:title" content="Desireli" />
+    <meta
+      property="og:description"
+      content="Tu asistente con voz humana que habla como una persona de verdad y hace las cosas por ti en tu teléfono. Muy pronto, para todos."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_VE" />
+    <meta property="og:url" content="https://liendomaho-wq.github.io/desireli/" />
+    <meta property="og:image" content="https://liendomaho-wq.github.io/desireli/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Desireli, eclipse dorado con la D de bronce" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Desireli" />
+    <meta
+      name="twitter:description"
+      content="Tu asistente con voz humana que habla como una persona de verdad y hace las cosas por ti en tu teléfono."
+    />
+    <meta name="twitter:image" content="https://liendomaho-wq.github.io/desireli/og.jpg" />
+    <link rel="icon" href="%BASE_URL%favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%icons/favicon-32.png" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icons/apple-touch-icon.png" />
+    <link rel="manifest" href="%BASE_URL%site.webmanifest" />
+    <link rel="preload" href="%BASE_URL%fonts/outfit-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%fonts/cinzel-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="%BASE_URL%fonts/fonts.css" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Desireli",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Android 8+",
+        "inLanguage": "es",
+        "description": "Asistente con voz humana que habla como una persona de verdad y hace las cosas por ti en tu teléfono. Hecha en Venezuela."
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+
+    <canvas id="eclipse" aria-hidden="true"></canvas>
+    <canvas id="embers" aria-hidden="true"></canvas>
+    <div class="grain" aria-hidden="true"></div>
+    <div id="wipe" class="wipe" aria-hidden="true"></div>
+    <div id="zoom-veil" class="zoom-veil" aria-hidden="true"></div>
+
+    <div id="sound-gate" class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+      <div class="gate-card">
+        <img class="gate-d" src="%BASE_URL%img/d-emblem.jpg" alt="" width="120" height="120" />
+        <p class="wordmark">D E S I R E L I</p>
+        <p id="gate-title" class="gate-title">Una experiencia para sentir</p>
+        <p class="gate-copy">Luz, movimiento y sonido cinematográfico. Toca para entrar.</p>
+        <button type="button" class="btn btn-gold" id="enter-sound">Activar experiencia con sonido</button>
+        <button type="button" class="btn btn-ghost" id="enter-silent">Continuar sin sonido</button>
+      </div>
+    </div>
+
+    <div id="intro" class="intro" hidden>
+      <canvas id="intro-fx" aria-hidden="true"></canvas>
+      <div class="intro-stage">
+        <div class="intro-burst" id="intro-burst"></div>
+        <img class="intro-d" id="intro-d" src="%BASE_URL%img/d-emblem.jpg" alt="" width="220" height="220" />
+        <p class="wordmark intro-word" id="intro-word">D E S I R E L I</p>
+      </div>
+      <button type="button" class="intro-skip" id="intro-skip">Saltar</button>
+    </div>
+
+    <button type="button" class="sound-toggle" id="sound-toggle" aria-pressed="false" aria-label="Activar sonido" hidden>
+      <svg class="sound-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" />
+        <path class="sound-wave" d="M16 8.5c1.2 1 1.2 6 0 7" fill="none" stroke="currentColor" stroke-width="1.6" />
+        <path class="sound-mute" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.6" />
+      </svg>
+    </button>
+
+    <header class="topbar" id="topbar" hidden>
+      <a class="topbar-brand" href="#inicio">
+        <img src="%BASE_URL%img/d-icon.jpg" alt="" width="36" height="36" />
+        <span>D E S I R E L I</span>
+      </a>
+      <nav class="topnav" aria-label="Secciones">
+        <a href="#planes">Planes</a>
+      </nav>
+    </header>
+
+    <main id="contenido">
+      <section class="hero" id="inicio">
+        <div class="hero-d-wrap reveal-hero">
+          <img class="hero-d" src="%BASE_URL%img/d-emblem.jpg" alt="Emblema de Desireli, una D de bronce" width="280" height="280" />
+        </div>
+        <p class="wordmark hero-mark reveal-hero">D E S I R E L I</p>
+        <h1 class="hero-title slam" data-slam>Muy pronto, para todos</h1>
+        <p class="hero-sub reveal-hero">
+          Tu asistente con voz humana que habla como una persona de verdad y hace las cosas por ti en tu teléfono
+        </p>
+        <ul class="chips reveal-hero" aria-label="Disponible en">
+          <li>Android</li>
+          <li>iOS</li>
+          <li>Voz real</li>
+          <li>IA</li>
+        </ul>
+        <div class="hero-actions reveal-hero">
+          <a class="btn btn-gold" href="#descarga" data-sfx="tap">Descargar para Android</a>
+          <span class="btn btn-ghost is-soon" aria-disabled="true">iOS · Muy pronto</span>
+        </div>
+        <a class="hero-planes reveal-hero" href="#planes">Ver planes</a>
+      </section>
+
+      <section class="section" id="conoce">
+        <p class="kicker">El tráiler</p>
+        <h2 class="section-title slam" data-slam>Conoce a Desireli</h2>
+        <p class="section-lead">Mírala hablar, escuchar y hacer las cosas por ti.</p>
+        <div class="phone-player" id="phone-player">
+          <div class="phone-shell">
+            <div class="phone-notch" aria-hidden="true"></div>
+            <video
+              id="launch-video"
+              playsinline
+              webkit-playsinline
+              preload="none"
+              poster="%BASE_URL%media/poster.jpg"
+              data-src="%BASE_URL%media/desireli-lanzamiento.mp4"
+            ></video>
+            <button type="button" class="play-btn" id="play-video" aria-label="Reproducir el video de lanzamiento">
+              <span class="play-tri" aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="funciones">
+        <p class="kicker">Capacidades</p>
+        <h2 class="section-title slam" data-slam>Lo que puedo hacer</h2>
+        <p class="count-line">
+          <span class="count" data-count="12">0</span>
+          formas de ayudarte en tu teléfono
+        </p>
+        <div class="bento" id="bento">
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">01</span>
+            <h3>Llamadas con voz humana real</h3>
+            <p>Habla como una persona, sin pitidos.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">02</span>
+            <h3>WhatsApp y Telegram</h3>
+            <p>Lee y responde tus mensajes por ti.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">03</span>
+            <h3>Abre apps y escribe</h3>
+            <p>Abre aplicaciones y escribe por ti.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">04</span>
+            <h3>Pantalla y cámara</h3>
+            <p>Ve tu pantalla y tu cámara.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">05</span>
+            <h3>PDF, Excel y Word</h3>
+            <p>Crea documentos listos para usar.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">06</span>
+            <h3>Tasa BCV</h3>
+            <p>Consulta la tasa y convierte al momento.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">07</span>
+            <h3>Recordatorios</h3>
+            <p>Te avisa cuando llega el momento.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">08</span>
+            <h3>Traductor en vivo</h3>
+            <p>Traduce tu voz mientras hablas.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">09</span>
+            <h3>Imágenes con IA</h3>
+            <p>Crea imágenes a partir de lo que pides.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">10</span>
+            <h3>Burbuja flotante</h3>
+            <p>Menú radial siempre a mano.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">11</span>
+            <h3>Palabra de activación</h3>
+            <p>Di «Desireli» y empieza a hablar.</p>
+          </article>
+          <article class="glass-card" data-stagger>
+            <span class="ico" aria-hidden="true">12</span>
+            <h3>Modo conducción</h3>
+            <p>Te acompaña cuando vas al volante.</p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" id="sistemas">
+        <p class="kicker">Dos sistemas</p>
+        <h2 class="section-title slam" data-slam>Android y iPhone</h2>
+        <p class="section-lead shine-line">Cada versión aprovecha al máximo su sistema</p>
+        <div class="phones" id="phones">
+          <figure class="device" data-phone="android">
+            <div class="device-3d">
+              <div class="device-body">
+                <div class="device-screen">
+                  <p class="device-brand">DESIRELI</p>
+                  <div class="device-eclipse" aria-hidden="true"></div>
+                  <p class="device-status">Escuchando</p>
+                  <p class="device-hint">Desireli está lista</p>
+                  <div class="device-keys">
+                    <span>Colgar</span>
+                    <span>Silencio</span>
+                    <span>Chat</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption>Android</figcaption>
+          </figure>
+          <figure class="device" data-phone="iphone">
+            <div class="device-3d">
+              <div class="device-body iphone">
+                <div class="device-screen">
+                  <p class="device-brand">DESIRELI</p>
+                  <div class="device-eclipse" aria-hidden="true"></div>
+                  <p class="device-status">Muy pronto</p>
+                  <p class="device-hint">Voz, chat y más</p>
+                  <div class="device-keys">
+                    <span>Voz</span>
+                    <span>Chat</span>
+                    <span>Siri</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <figcaption>iPhone</figcaption>
+          </figure>
+        </div>
+        <div class="sys-grid">
+          <article class="glass-card sys-card">
+            <h3>Android</h3>
+            <p>Desde Android 8, con todas las funciones.</p>
+          </article>
+          <article class="glass-card sys-card">
+            <h3>iPhone · Muy pronto</h3>
+            <p>
+              Llamadas de voz, chat, PDF, Excel y Word, imágenes con IA, traductor, recordatorios, tasa BCV, cámara y
+              atajos de Siri.
+            </p>
+          </article>
+        </div>
+        <aside class="note glass-card">
+          <h3>En iPhone, con claridad</h3>
+          <p>
+            En iPhone, Desireli no puede escribir en WhatsApp por ti, leer notificaciones, ver la pantalla ni mostrar la
+            burbuja flotante. Apple no permite que ninguna app controle o lea otras apps, para proteger la privacidad y
+            la seguridad. Es una regla de Apple. Cada versión aprovecha al máximo su sistema.
+          </p>
+        </aside>
+      </section>
+
+      <section class="section" id="planes">
+        <p class="kicker">Planes</p>
+        <h2 class="section-title slam" data-slam>Elige cómo quieres a Desireli</h2>
+        <p class="section-lead">Empieza gratis. Premium libera todas sus funciones.</p>
+        <div class="plans">
+          <article class="glass-card plan" data-stagger>
+            <p class="plan-kicker">Para siempre</p>
+            <h3>Desireli Gratis</h3>
+            <p class="plan-price"><span>$0</span></p>
+            <ul>
+              <li>Llamadas y chat con IA (20 respuestas al día)</li>
+              <li>Voz humana natural</li>
+              <li>Funciones locales ilimitadas: alarmas, recordatorios, abrir apps, tasa BCV y conversor, notas, burbuja flotante</li>
+              <li>7 días de Premium completo al instalar</li>
+            </ul>
+          </article>
+          <article class="glass-card plan plan-premium" data-stagger>
+            <p class="plan-badge">Recomendado</p>
+            <p class="plan-kicker">Todo Desireli</p>
+            <h3>Desireli Premium</h3>
+            <p class="plan-price"><span>$5</span> al mes</p>
+            <p class="plan-alt">o <strong>$45 al año</strong> · Ahorra $15</p>
+            <ul>
+              <li>IA ilimitada</li>
+              <li>Lee y responde WhatsApp y Telegram, y escribe y toca por ti en cualquier app</li>
+              <li>Ve tu pantalla y tu cámara, y escanea documentos</li>
+              <li>Crea PDF, Excel y Word, genera imágenes con IA, escribe código</li>
+              <li>Traductor en vivo, transcripción de reuniones, resumen matutino, modo conducción y rutinas por voz</li>
+            </ul>
+            <div class="plan-actions">
+              <a class="btn btn-gold plan-wa" id="plan-monthly" href="#planes">Elegir Premium mensual</a>
+              <a class="btn btn-ghost plan-wa" id="plan-yearly" href="#planes">Elegir Premium anual</a>
+            </div>
+          </article>
+          <article class="glass-card plan plan-founder" data-stagger>
+            <p class="plan-badge plan-badge-founder">Preventa Fundador</p>
+            <p class="plan-kicker">Edición limitada</p>
+            <h3>Fundador</h3>
+            <p class="plan-price"><span>$25</span> de por vida</p>
+            <p class="plan-presale">Preventa abierta: sé de los primeros 100 y recibe Desireli antes que nadie.</p>
+            <ul>
+              <li>Premium para siempre</li>
+              <li>Insignia de Fundador</li>
+              <li>Solo para los primeros 100</li>
+            </ul>
+            <p class="plan-limit">Cupos limitados: solo los primeros 100</p>
+            <a class="btn btn-gold plan-wa" id="plan-founder" href="#planes">Quiero ser Fundador</a>
+          </article>
+        </div>
+        <p class="fine plan-wa-status" id="plan-status"></p>
+        <div class="pay-row" aria-label="Formas de pago">
+          <p>Paga por WhatsApp con Pago Móvil, Zinli, Wally o Binance (USDT). Recibes un código que activa Premium en tu teléfono.</p>
+          <ul class="pay-badges">
+            <li>Pago Móvil</li>
+            <li>Zinli</li>
+            <li>Wally</li>
+            <li>Binance (USDT)</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="descarga">
+        <p class="kicker">Descarga</p>
+        <h2 class="section-title slam" data-slam>Disponible muy pronto</h2>
+        <div class="req-row">
+          <div class="req glass-card">
+            <span class="count" data-count="8">0</span>
+            <p>Android 8 o superior</p>
+          </div>
+          <div class="req glass-card">
+            <span class="count" data-count="60">0</span>
+            <p>MB libres, aprox.</p>
+          </div>
+          <div class="req glass-card">
+            <span class="req-mark">IA</span>
+            <p>Internet para las funciones de IA</p>
+          </div>
+        </div>
+        <div class="download-box">
+          <a class="btn btn-gold is-disabled" id="apk-btn" href="#descarga" aria-disabled="true">Disponible muy pronto</a>
+          <p class="fine">El APK de Desireli se publicará aquí cuando esté listo.</p>
+        </div>
+        <div class="download-box">
+          <p class="section-lead">¿Cómo instalarla? Te enviamos la guía paso a paso por WhatsApp</p>
+          <a class="btn btn-gold" id="install-btn" href="#descarga" data-sfx="tap">Pedir la guía por WhatsApp</a>
+          <p class="fine" id="install-status"></p>
+        </div>
+      </section>
+
+      <section class="section" id="faq">
+        <p class="kicker">Dudas</p>
+        <h2 class="section-title slam" data-slam>Preguntas frecuentes</h2>
+        <div class="faq">
+          <details class="glass-card">
+            <summary>¿Es gratis?</summary>
+            <p>Sí, Desireli tiene un plan gratis para siempre. Premium libera todas sus funciones.</p>
+          </details>
+          <details class="glass-card">
+            <summary>¿Cómo activo Premium?</summary>
+            <p>
+              Elige Premium mensual, Premium anual o Fundador y escríbenos por WhatsApp. Pagas con Pago Móvil, Zinli,
+              Wally o Binance (USDT) y recibes un código que activa Premium en tu teléfono.
+            </p>
+          </details>
+          <details class="glass-card">
+            <summary>¿Es segura y privada?</summary>
+            <p>
+              Desireli pide los permisos que necesita para ayudarte: micrófono, notificaciones y, en Android, accesibilidad
+              y «Mostrar sobre otras apps». Tú decides qué conceder. En iPhone, Apple no permite que una app controle o
+              lea otras apps, para proteger la privacidad y la seguridad.
+            </p>
+          </details>
+          <details class="glass-card">
+            <summary>¿Funciona sin internet?</summary>
+            <p>Las funciones básicas locales funcionan sin conexión. La inteligencia artificial necesita internet.</p>
+          </details>
+          <details class="glass-card">
+            <summary>¿Cuándo sale para iPhone?</summary>
+            <p>Muy pronto.</p>
+          </details>
+          <details class="glass-card">
+            <summary>¿Qué hago si algo no funciona?</summary>
+            <p>Escríbenos por WhatsApp y te ayudamos.</p>
+          </details>
+        </div>
+      </section>
+
+      <section class="section collab" id="colabora">
+        <p class="kicker">Juntos</p>
+        <h2 class="section-title slam" data-slam>Colabora con Desireli</h2>
+        <svg class="heart" viewBox="0 0 64 58" aria-hidden="true">
+          <path d="M32 54S6 38 6 20C6 10 13 4 22 4c6 0 9 4 10 8 1-4 4-8 10-8 9 0 16 6 16 16 0 18-26 34-26 34z" fill="url(#hg)" />
+          <defs>
+            <linearGradient id="hg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe2b0" />
+              <stop offset="1" stop-color="#e58746" />
+            </linearGradient>
+          </defs>
+        </svg>
+        <p class="section-lead">
+          Gracias por estar aquí. Desireli vive en servidores para poder escucharte y acompañarte. Si quieres ayudar a
+          mantenerla en marcha, para que pueda darte un servicio aún mejor, lo coordinamos contigo por WhatsApp.
+        </p>
+        <div class="donate glass-card">
+          <h3>Donaciones</h3>
+          <p>Cualquier monto ayuda a mantener los servidores en marcha.</p>
+          <p>Las donaciones de $10 o más incluyen 2 meses de Premium y la insignia «Colaborador» en la app.</p>
+        </div>
+        <a class="btn btn-gold" id="collab-btn" href="#contacto" data-sfx="tap">Quiero colaborar</a>
+        <p class="fine" id="collab-status"></p>
+      </section>
+
+      <section class="section contact" id="contacto">
+        <p class="kicker">Contacto</p>
+        <h2 class="section-title slam" data-slam>Escríbenos</h2>
+        <p class="section-lead">Un solo canal: WhatsApp.</p>
+        <a class="btn btn-gold btn-wide" id="whatsapp-btn" href="#contacto" data-sfx="tap">Escríbenos por WhatsApp</a>
+        <p class="fine" id="whatsapp-status"></p>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <img src="%BASE_URL%img/d-icon.jpg" alt="Emblema de Desireli" width="64" height="64" />
+      <p>Desireli · Hecha en Venezuela</p>
+      <p class="year">2026</p>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
